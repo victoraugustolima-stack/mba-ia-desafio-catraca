@@ -7,7 +7,7 @@
       "wave": 1,
       "status": "concluída",
       "pasta": "docs/features/F01-fundacao-e-acesso",
-      "relatorio": "docs/features/F01-fundacao-e-acesso/avaliacoes/01.md",
+      "relatorio": "docs/features/F01-fundacao-e-acesso/avaliacoes/02.md",
       "pr": "https://github.com/victoraugustolima-stack/mba-ia-desafio-catraca/pull/1"
     },
     {
@@ -59,9 +59,9 @@
       "id": "F07",
       "nome": "Painel e operação integrada",
       "wave": 5,
-      "status": "em andamento",
+      "status": "concluída",
       "pasta": "docs/features/F07-painel",
-      "relatorio": null,
+      "relatorio": "docs/features/F07-painel/avaliacoes/01.md",
       "pr": "https://github.com/victoraugustolima-stack/mba-ia-desafio-catraca/pull/8"
     }
   ]

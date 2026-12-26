@@ -24,7 +24,7 @@ Gates: tipos, testes automatizados com PostgreSQL real e consistência dos artef
 ./scripts/gates.sh
 ```
 
-Opcional: com o produto no ar, os passos 2 a 16 do fluxo do avaliador, automatizados (cerca de 1 minuto):
+Opcional: com o produto no ar, os passos 2 a 16 do fluxo do avaliador, automatizados (cerca de 1 minuto; deixa eventos de teste na vitrine, que `./scripts/down.sh --volumes` apaga):
 
 ```bash
 ./scripts/flow.sh
