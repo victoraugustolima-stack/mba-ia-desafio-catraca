@@ -7,11 +7,15 @@ import { errorText, page, send } from '../../lib/layout.ts';
 import { hashPassword, verifyPassword } from './passwords.ts';
 import { endSession, startSession, type User } from './session.ts';
 
-/** Só aceita caminho deste site: evita redirecionar para fora depois do login. */
+/**
+ * Só aceita caminho deste site. Confere o caminho já normalizado: `/.//mau.example` vira
+ * `//mau.example`, que o navegador leria como outro site.
+ */
 function safeNext(value: string): string | null {
   if (!value.startsWith('/')) return null;
   const url = URL.parse(value, 'http://catraca.invalid');
-  return url?.origin === 'http://catraca.invalid' ? url.pathname + url.search : null;
+  if (url?.origin !== 'http://catraca.invalid' || url.pathname.startsWith('//')) return null;
+  return url.pathname + url.search;
 }
 
 const signupPage = (req: FastifyRequest, values = { name: '', email: '' }, error?: string) =>

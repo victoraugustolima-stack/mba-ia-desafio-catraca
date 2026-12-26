@@ -59,7 +59,7 @@ test('login com senha errada falha e o retorno fica dentro do site', async () =>
   const wrong = await env.visitor().post('/entrar', { email: SEED.organizerA.email, senha: 'errada' });
   assert.equal(wrong.status, 401);
   const credentials = { email: SEED.participant.email, senha: SEED.participant.password };
-  for (const next of ['https://mau.example', '//mau.example', '/\\mau.example', 'javascript:alert(1)']) {
+  for (const next of ['https://mau.example', '//mau.example', '/\\mau.example', '/.//mau.example', '/x/..//mau.example', '/%2e//mau.example', 'javascript:alert(1)']) {
     assert.equal((await env.visitor().post('/entrar', { ...credentials, next })).location, '/', next);
   }
   assert.equal((await env.visitor().post('/entrar', { ...credentials, next: '/eventos/evt_1' })).location, '/eventos/evt_1');
