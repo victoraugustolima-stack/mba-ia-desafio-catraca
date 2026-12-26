@@ -4,6 +4,7 @@ import { html, type Html } from '../../lib/html.ts';
 import { errorText, page } from '../../lib/layout.ts';
 import { formatPrice, priceInput } from '../../lib/money.ts';
 import { cancelSection } from '../cancellation/views.ts';
+import { checkInSection } from '../checkin/views.ts';
 import type { EventOnSale } from '../purchases/seats.ts';
 import type { Event, EventForm } from './model.ts';
 
@@ -58,6 +59,8 @@ export type ManageView = {
   /** Formulário rejeitado: volta como foi digitado, com os erros. */
   form?: EventForm;
   errors?: string[];
+  /** Resultado do check-in (F05). */
+  checkInMessage?: string;
   /** Erro de uma ação que não é a edição (publicar, cancelar). */
   actionError?: string;
 };
@@ -69,6 +72,7 @@ export function managePage(req: FastifyRequest, event: Event, view: ManageView =
 <p>Situação: <strong>${EVENT_STATUS_LABELS[event.status]}</strong>${event.status === 'published' && html` · <a href="/eventos/${event.id}">Ver na vitrine</a>`}</p>
 ${errorText(view.actionError)}
 ${event.status === 'draft' && html`<section><h2>Publicar</h2><form method="post" action="${url}/publicar"><button>Publicar evento</button></form></section>`}
+${checkInSection(event.id, view.checkInMessage)}
 ${event.status === 'cancelled'
     ? html`<section><h2>Dados do evento</h2>${details(event)}<p>Lotação: ${event.capacity}</p></section>`
     : html`<section><h2>Editar evento</h2>${eventForm(url, 'Salvar alterações', view.form ?? eventToForm(event), view.errors ?? [])}</section>`}
