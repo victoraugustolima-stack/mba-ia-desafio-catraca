@@ -4,7 +4,8 @@ import type { Config } from '../../config.ts';
 import type { Pool } from '../../db.ts';
 import { toIso } from '../../lib/dates.ts';
 import { isEmail } from '../../lib/form.ts';
-import { isCardNumber, purchaseTicket } from '../purchases/purchase.ts';
+import { looksLikeId } from '../../lib/ids.ts';
+import { isCardNumber, purchaseTicket, type TicketStatus } from '../purchases/purchase.ts';
 import { listEventsOnSale } from '../purchases/seats.ts';
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest();
@@ -67,5 +68,18 @@ export async function partnerApi(app: FastifyInstance, { pool, config }: { pool:
     }
     const { id, code, status } = result.ticket;
     return reply.code(202).send({ ticketId: id, code, status });
+  });
+
+  app.get<{ Params: { id: string } }>('/tickets/:id', async (req, reply) => {
+    const { id } = req.params;
+    const { rows } = looksLikeId(id)
+      ? await pool.query<{ event_id: string; code: string; status: TicketStatus; checked_in: boolean }>(
+          'SELECT event_id, code, status, checked_in_at IS NOT NULL AS checked_in FROM tickets WHERE id = $1',
+          [id],
+        )
+      : { rows: [] };
+    const ticket = rows[0];
+    if (!ticket) return reply.code(404).send({ error: 'ticket_not_found' });
+    return { ticketId: id, code: ticket.code, eventId: ticket.event_id, status: ticket.status, checkedIn: ticket.checked_in };
   });
 }
