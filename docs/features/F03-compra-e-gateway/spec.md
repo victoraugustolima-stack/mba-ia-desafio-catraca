@@ -16,17 +16,19 @@ Toda operação que muda ocupação, lotação ou estado do evento roda em uma t
 - Compra, edição de lotação, resposta do gateway, check-in (F05) e cancelamento (F06) usam a mesma ordem (evento, depois ingresso), então não há deadlock.
 - A contagem é sempre derivada dos ingressos (`pending` + `confirmed`), sem contador que possa divergir.
 
+A contagem é um comando separado, **depois** da trava. No mesmo `SELECT` do `FOR UPDATE`, ela usaria a foto tirada antes da espera e venderia a mesma vaga duas vezes.
+
 Só checar e inserir, sem trava, falha: em `READ COMMITTED`, duas transações contam a mesma vaga livre. A prova é a rajada repetida e o teste de mutação do contrato (CT-08): sem o `FOR UPDATE`, a rajada precisa falhar.
 
 ## Compra
 
-`purchaseTicket(pool, gateway, { eventId, cardNumber, channel, buyerUserId, buyerEmail })` devolve `{ ok: true, ticket }` ou `{ ok: false, reason: 'invalid_card' | 'event_not_available' | 'sold_out' }`, nesta ordem. Grava o ingresso `pending` com o preço lido sob a trava e a cobrança na mesma transação.
+`purchaseTicket(pool, { eventId, cardNumber, channel, buyerUserId, buyerEmail }, delayScale)` devolve `{ ok: true, ticket }` ou `{ ok: false, reason: 'invalid_card' | 'event_not_available' | 'sold_out' }`, nesta ordem. Grava o ingresso `pending` com o preço lido sob a trava e a cobrança na mesma transação.
 
 Código: 8 caracteres de um alfabeto sem ambiguidade (sem 0, O, 1, I), gerador criptográfico, `UNIQUE` no banco e nova tentativa em colisão.
 
 ## Gateway assíncrono
 
-- `simulatedGateway.charge(cardNumber)` devolve resultado e atraso conforme a tabela do brief. Rápidos: 2 a 4,5 s; lentos: 30 a 39,5 s, para que a entrega caiba na faixa.
+- `simulateCharge(cardNumber)` devolve resultado e atraso conforme a tabela do brief. Rápidos: 2 a 4,5 s; lentos: 30 a 39,5 s, para que a entrega caiba na faixa.
 - Um laço no servidor entrega, a cada 200 ms, as cobranças vencidas (`respond_at <= now()`). Como a cobrança está no banco, reiniciar o servidor não perde a resposta.
 - `applyGatewayResponse(pool, ticketId, outcome)`: trava o evento e faz `UPDATE ... WHERE status = 'pending'`. Se o ingresso saiu de pendente, a resposta é descartada.
 - `GATEWAY_DELAY_SCALE` (padrão 1) encurta os atrasos nos testes.
@@ -44,4 +46,4 @@ A edição de F02 passa a rejeitar lotação menor que as vagas ocupadas, com `4
 
 ## Provê
 
-`purchaseTicket`, `applyGatewayResponse`, `countOccupied(db, eventId)`, `availableSeats(event, occupied)`, `STATUS_LABELS`, tabela `tickets`.
+`purchaseTicket`, `applyGatewayResponse`, `countOccupied(db, eventId)`, `listEventsOnSale(db)`, `lockEvent(tx, id)`, `availableSeats(event, occupied)`, `STATUS_LABELS`, tabela `tickets`.

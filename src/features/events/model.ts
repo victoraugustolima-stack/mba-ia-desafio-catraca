@@ -1,4 +1,4 @@
-import type { Db } from '../../db.ts';
+import type { Db, Tx } from '../../db.ts';
 import { parseLocalDateTime } from '../../lib/dates.ts';
 import { field } from '../../lib/form.ts';
 import { looksLikeId } from '../../lib/ids.ts';
@@ -38,9 +38,10 @@ export async function findPublishedEvent(db: Db, id: string) {
   return rows[0] ?? null;
 }
 
-export async function listPublishedEvents(db: Db) {
-  const { rows } = await db.query<Event>(`SELECT ${COLUMNS} FROM events WHERE status = 'published' ORDER BY starts_at, id`);
-  return rows;
+/** Primeiro passo de toda transação que muda ocupação, lotação, estado do evento ou ingresso. */
+export async function lockEvent(tx: Tx, id: string) {
+  const { rows } = await tx.query<Event>(`SELECT ${COLUMNS} FROM events WHERE id = $1 FOR UPDATE`, [id]);
+  return rows[0] ?? null;
 }
 
 export async function listOwnedEvents(db: Db, organizerId: string) {
