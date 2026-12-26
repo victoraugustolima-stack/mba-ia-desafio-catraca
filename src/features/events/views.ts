@@ -5,6 +5,8 @@ import { errorText, page } from '../../lib/layout.ts';
 import { formatPrice, priceInput } from '../../lib/money.ts';
 import { cancelSection } from '../cancellation/views.ts';
 import { checkInSection } from '../checkin/views.ts';
+import type { Panel } from '../dashboard/panel.ts';
+import { panelSection } from '../dashboard/views.ts';
 import type { EventOnSale } from '../purchases/seats.ts';
 import type { Event, EventForm } from './model.ts';
 
@@ -66,11 +68,12 @@ export type ManageView = {
 };
 
 /** Página de gestão (R04). Cada feature acrescenta a própria seção. */
-export function managePage(req: FastifyRequest, event: Event, view: ManageView = {}) {
+export function managePage(req: FastifyRequest, event: Event, panel: Panel, view: ManageView = {}) {
   const url = `/organizador/eventos/${event.id}`;
   return page(req, event.name, html`
 <p>Situação: <strong>${EVENT_STATUS_LABELS[event.status]}</strong>${event.status === 'published' && html` · <a href="/eventos/${event.id}">Ver na vitrine</a>`}</p>
 ${errorText(view.actionError)}
+${panelSection(panel)}
 ${event.status === 'draft' && html`<section><h2>Publicar</h2><form method="post" action="${url}/publicar"><button>Publicar evento</button></form></section>`}
 ${checkInSection(event.id, view.checkInMessage)}
 ${event.status === 'cancelled'

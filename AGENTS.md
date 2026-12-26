@@ -9,6 +9,7 @@ Venda de ingressos para eventos pequenos. As features precisam funcionar **junta
 | Subir (com seed) | `./scripts/up.sh` |
 | Derrubar | `./scripts/down.sh` (`--volumes` apaga os dados) |
 | Gates: tipos, testes, artefatos | `./scripts/gates.sh` |
+| Fluxo do avaliador, com o produto no ar | `./scripts/flow.sh` |
 | Um teste só | `./scripts/gates.sh node --test tests/auth.test.ts` |
 
 Não há Node na máquina: tudo roda em container. Para não colidir com outra cópia no ar, use suas próprias variáveis em **todos** os comandos: `COMPOSE_PROJECT_NAME=catraca-f05 CATRACA_PORT=8805 ./scripts/up.sh`. `GATEWAY_DELAY_SCALE=0.1` encurta o gateway no desenvolvimento; o padrão, 1, é o do avaliador.
