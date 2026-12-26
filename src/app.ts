@@ -6,12 +6,14 @@ import type { Pool } from './db.ts';
 import { registerAuthRoutes } from './features/auth/routes.ts';
 import { registerSession } from './features/auth/session.ts';
 import { registerEventRoutes } from './features/events/routes.ts';
+import { startGatewayDelivery } from './features/purchases/gateway.ts';
+import { registerPurchaseRoutes } from './features/purchases/routes.ts';
 import { html } from './lib/html.ts';
 import { notFound, page, send } from './lib/layout.ts';
 
 export type Deps = { pool: Pool; config: Config };
 
-export async function buildApp({ pool }: Deps, options: { logger?: boolean } = {}): Promise<FastifyInstance> {
+export async function buildApp({ pool, config }: Deps, options: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: options.logger ? { level: 'warn' } : false });
   await app.register(cookie);
   await app.register(formbody);
@@ -33,5 +35,10 @@ export async function buildApp({ pool }: Deps, options: { logger?: boolean } = {
 
   registerAuthRoutes(app, pool);
   registerEventRoutes(app, pool);
+  registerPurchaseRoutes(app, pool, config);
+
+  let stopGateway: (() => Promise<void>) | undefined;
+  app.addHook('onReady', async () => void (stopGateway = startGatewayDelivery(pool, app.log)));
+  app.addHook('onClose', async () => stopGateway?.());
   return app;
 }
