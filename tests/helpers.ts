@@ -92,3 +92,18 @@ export async function waitFor<T>(probe: () => Promise<T | false | null | undefin
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 }
+
+/** Formulário de evento válido, com início daqui a 30 dias. */
+export function eventForm(overrides: Record<string, string> = {}): Record<string, string> {
+  const inicio = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().slice(0, 16);
+  return { nome: 'Jazz no Porão', inicio, local: 'Bar do Zé', lotacao: '2', preco: '100,00', ...overrides };
+}
+
+/** Cria um evento pela interface e devolve o id; publica, salvo se `draft`. */
+export async function createEvent(organizer: Client, overrides: Record<string, string> = {}, options: { draft?: boolean } = {}) {
+  const res = await organizer.post('/organizador/eventos', eventForm(overrides));
+  const id = res.location?.split('/').at(-1);
+  if (res.status !== 303 || !id) throw new Error(`criação falhou: ${res.status}`);
+  if (!options.draft) await organizer.post(`/organizador/eventos/${id}/publicar`);
+  return id;
+}
