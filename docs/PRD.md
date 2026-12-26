@@ -160,4 +160,4 @@ Pelo menos um por dependência do grafo. A última coluna diz em que contrato o 
 - Atualização em tempo real: recarregar a página basta.
 - Desfazer check-in, exportar relatórios e múltiplos fusos (o produto usa America/Sao_Paulo).
 - Gestão de chaves de parceiro (há uma, por configuração) e limite de requisições.
-- Regra para evento cuja data já passou: o brief não a define, então ele segue publicado até o organizador cancelar.
+- Regra para evento cuja data já passou: o brief só exige data futura ao criar e ao editar. Ele segue publicado até o organizador cancelar, e um rascunho vencido ainda pode ser publicado.

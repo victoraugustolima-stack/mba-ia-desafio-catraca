@@ -3,6 +3,7 @@ import { withTx, type Pool } from '../../db.ts';
 import { newId } from '../../lib/ids.ts';
 import { notFound, send } from '../../lib/layout.ts';
 import { requireOrganizer } from '../auth/session.ts';
+import { loadPanel } from '../dashboard/panel.ts';
 import { countOccupied, listEventsOnSale } from '../purchases/seats.ts';
 import * as events from './model.ts';
 import { managePage, newEventPage, organizerPage, showcasePage, type ManageView } from './views.ts';
@@ -15,7 +16,7 @@ const CANCELLED = 'Evento cancelado não pode ser alterado';
 export async function sendManagePage(pool: Pool, req: FastifyRequest, reply: FastifyReply, id: string, view: ManageView = {}, status = 200) {
   const event = await events.findOwnedEvent(pool, id, req.user!.id);
   if (!event) throw notFound();
-  return send(reply, managePage(req, event, view), status);
+  return send(reply, managePage(req, event, await loadPanel(pool, event), view), status);
 }
 
 export function registerEventRoutes(app: FastifyInstance, pool: Pool) {
