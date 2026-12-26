@@ -1,0 +1,12 @@
+{
+  "projeto": "Catraca",
+  "features": [
+    { "id": "F01", "nome": "Fundação e acesso", "wave": 1, "status": "pendente", "pasta": "docs/features/F01-fundacao-e-acesso", "relatorio": null, "pr": null },
+    { "id": "F02", "nome": "Eventos e vitrine", "wave": 2, "status": "pendente", "pasta": "docs/features/F02-eventos-e-vitrine", "relatorio": null, "pr": null },
+    { "id": "F03", "nome": "Compra, vagas e gateway", "wave": 3, "status": "pendente", "pasta": "docs/features/F03-compra-e-gateway", "relatorio": null, "pr": null },
+    { "id": "F04", "nome": "API de parceiros", "wave": 4, "status": "pendente", "pasta": "docs/features/F04-api-de-parceiros", "relatorio": null, "pr": null },
+    { "id": "F05", "nome": "Check-in", "wave": 4, "status": "pendente", "pasta": "docs/features/F05-check-in", "relatorio": null, "pr": null },
+    { "id": "F06", "nome": "Cancelamento", "wave": 4, "status": "pendente", "pasta": "docs/features/F06-cancelamento", "relatorio": null, "pr": null },
+    { "id": "F07", "nome": "Painel e operação integrada", "wave": 5, "status": "pendente", "pasta": "docs/features/F07-painel", "relatorio": null, "pr": null }
+  ]
+}
