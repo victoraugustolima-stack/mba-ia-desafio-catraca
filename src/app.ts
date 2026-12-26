@@ -15,7 +15,11 @@ import { notFound, page, send } from './lib/layout.ts';
 export type Deps = { pool: Pool; config: Config };
 
 export async function buildApp({ pool, config }: Deps, options: { logger?: boolean } = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: options.logger ? { level: 'warn' } : false });
+  const app = Fastify({
+    logger: options.logger ? { level: 'warn' } : false,
+    // ID comprido demais na URL chega à rota e vira "não encontrado", em vez do 414 do roteador.
+    routerOptions: { maxParamLength: 16_384 },
+  });
   await app.register(cookie);
   await app.register(formbody);
   registerSession(app, pool);
