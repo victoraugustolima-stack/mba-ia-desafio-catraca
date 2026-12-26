@@ -3,8 +3,9 @@ import { withTx, type Pool } from '../../db.ts';
 import { newId } from '../../lib/ids.ts';
 import { notFound, send } from '../../lib/layout.ts';
 import { requireOrganizer } from '../auth/session.ts';
+import { countOccupied, listEventsOnSale } from '../purchases/seats.ts';
 import * as events from './model.ts';
-import { eventPage, managePage, newEventPage, organizerPage, showcasePage, type ManageView } from './views.ts';
+import { managePage, newEventPage, organizerPage, showcasePage, type ManageView } from './views.ts';
 
 type ById = { Params: { id: string } };
 
@@ -18,13 +19,7 @@ export async function sendManagePage(pool: Pool, req: FastifyRequest, reply: Fas
 }
 
 export function registerEventRoutes(app: FastifyInstance, pool: Pool) {
-  app.get('/', async (req, reply) => send(reply, showcasePage(req, await events.listPublishedEvents(pool))));
-
-  app.get<ById>('/eventos/:id', async (req, reply) => {
-    const event = await events.findPublishedEvent(pool, req.params.id);
-    if (!event) throw notFound();
-    return send(reply, eventPage(req, event));
-  });
+  app.get('/', async (req, reply) => send(reply, showcasePage(req, await listEventsOnSale(pool))));
 
   const organizer = { preHandler: requireOrganizer };
 
@@ -59,6 +54,10 @@ export function registerEventRoutes(app: FastifyInstance, pool: Pool) {
       const parsed = events.parseEventForm(form);
       if ('errors' in parsed) return { view: { form, errors: parsed.errors }, status: 422 };
       const { name, starts_at, venue, capacity, price_cents } = parsed.data;
+      const occupied = await countOccupied(tx, id);
+      if (capacity < occupied) {
+        return { view: { form, errors: [`A lotação não pode ser menor que as vagas ocupadas (${occupied})`] }, status: 422 };
+      }
       await tx.query(
         `UPDATE events SET name = $2, starts_at = $3, venue = $4, capacity = $5, price_cents = $6 WHERE id = $1`,
         [id, name, starts_at, venue, capacity, price_cents],
