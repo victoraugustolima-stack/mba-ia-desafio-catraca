@@ -3,6 +3,7 @@ import { dateTimeInput, formatDateTime } from '../../lib/dates.ts';
 import { html, type Html } from '../../lib/html.ts';
 import { errorText, page } from '../../lib/layout.ts';
 import { formatPrice, priceInput } from '../../lib/money.ts';
+import { cancelSection } from '../cancellation/views.ts';
 import { checkInSection } from '../checkin/views.ts';
 import type { EventOnSale } from '../purchases/seats.ts';
 import type { Event, EventForm } from './model.ts';
@@ -74,5 +75,6 @@ ${event.status === 'draft' && html`<section><h2>Publicar</h2><form method="post"
 ${checkInSection(event.id, view.checkInMessage)}
 ${event.status === 'cancelled'
     ? html`<section><h2>Dados do evento</h2>${details(event)}<p>Lotação: ${event.capacity}</p></section>`
-    : html`<section><h2>Editar evento</h2>${eventForm(url, 'Salvar alterações', view.form ?? eventToForm(event), view.errors ?? [])}</section>`}`);
+    : html`<section><h2>Editar evento</h2>${eventForm(url, 'Salvar alterações', view.form ?? eventToForm(event), view.errors ?? [])}</section>`}
+${event.status === 'published' && cancelSection(url)}`);
 }

@@ -5,6 +5,7 @@ import type { Config } from './config.ts';
 import type { Pool } from './db.ts';
 import { registerAuthRoutes } from './features/auth/routes.ts';
 import { registerSession } from './features/auth/session.ts';
+import { registerCancellationRoutes } from './features/cancellation/routes.ts';
 import { registerCheckInRoutes } from './features/checkin/routes.ts';
 import { registerEventRoutes } from './features/events/routes.ts';
 import { partnerApi } from './features/partner/routes.ts';
@@ -43,6 +44,7 @@ export async function buildApp({ pool, config }: Deps, options: { logger?: boole
   registerEventRoutes(app, pool);
   registerCheckInRoutes(app, pool);
   registerPurchaseRoutes(app, pool, config);
+  registerCancellationRoutes(app, pool);
   await app.register(partnerApi, { prefix: '/api/partner', pool, config });
 
   let stopGateway: (() => Promise<void>) | undefined;
