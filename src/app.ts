@@ -4,7 +4,8 @@ import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import type { Config } from './config.ts';
 import type { Pool } from './db.ts';
 import { registerAuthRoutes } from './features/auth/routes.ts';
-import { registerSession, requireOrganizer } from './features/auth/session.ts';
+import { registerSession } from './features/auth/session.ts';
+import { registerEventRoutes } from './features/events/routes.ts';
 import { html } from './lib/html.ts';
 import { notFound, page, send } from './lib/layout.ts';
 
@@ -31,9 +32,6 @@ export async function buildApp({ pool }: Deps, options: { logger?: boolean } = {
   });
 
   registerAuthRoutes(app, pool);
-  app.get('/', async (req, reply) => send(reply, page(req, 'Eventos', html`<p>Nenhum evento à venda.</p>`)));
-  app.get('/organizador', { preHandler: requireOrganizer }, async (req, reply) =>
-    send(reply, page(req, 'Meus eventos', html`<p>Nenhum evento.</p>`)),
-  );
+  registerEventRoutes(app, pool);
   return app;
 }
