@@ -6,6 +6,13 @@ Venda de ingressos para eventos pequenos: vitrine, compra com pagamento assíncr
 
 Pré-requisitos: Docker (com o plugin Compose) e Git. Nada mais: o Node roda em container.
 
+Baixar o projeto e entrar na pasta (todos os comandos abaixo rodam dentro dela):
+
+```bash
+git clone https://github.com/victoraugustolima-stack/mba-ia-desafio-catraca.git
+cd mba-ia-desafio-catraca
+```
+
 Subir, com a seed carregada:
 
 ```bash
@@ -53,6 +60,65 @@ Contas locais criadas pela seed:
 Chave de parceiro (`$KEY`, cabeçalho `X-Api-Key`): `catraca-parceiro-local`
 
 O gateway de pagamento é simulado; não há chave de pagamento.
+
+## Primeiro uso
+
+A seed cria só as contas, então a vitrine começa vazia. Para ver uma venda do começo ao fim:
+
+1. **Crie o evento.** Entre em <http://localhost:8787/entrar> como Organizador A, abra **Criar evento** e preencha com uma data futura. Ele nasce como rascunho.
+2. **Publique.** Na página do evento, clique em **Publicar evento**. Só evento publicado aparece na vitrine.
+3. **Compre.** Em uma janela anônima, para não sair da conta de organizador, entre como Participante, abra o evento e compre com o cartão `4000000000000001`.
+4. **Pegue o código.** Em **Meus ingressos**, recarregue até o status passar de `pendente` para `confirmado`. O código do ingresso tem 8 letras e números, como `K7Q2M9XA`; não é o número do cartão.
+5. **Faça o check-in.** De volta à janela do organizador, digite o código no campo **Código do ingresso** da página do evento. Aparece `Entrada liberada`; na segunda vez, `Ingresso já utilizado`.
+6. **Veja o painel.** Recarregue a página do evento: confirmados, check-ins, vagas e receita estão atualizados.
+
+As páginas não se atualizam sozinhas: recarregue para ver o estado atual.
+
+### Cartões de teste
+
+São fictícios. Use quaisquer 16 dígitos; só o final importa:
+
+| Cartão de exemplo | Resposta | Atraso |
+| --- | --- | --- |
+| `4000000000000001` | aprovado | 2 a 5 s |
+| `4000000000000002` | recusado | 2 a 5 s |
+| `4000000000000003` | aprovado | 30 a 40 s |
+| `4000000000000004` | recusado | 30 a 40 s |
+| qualquer outro final | recusado | 2 a 5 s |
+
+### Exemplo da API de parceiros
+
+Liste os eventos à venda e copie o `id` de um deles:
+
+```bash
+curl -H 'X-Api-Key: catraca-parceiro-local' http://localhost:8787/api/partner/events
+```
+
+Compre, trocando `EVENT_ID` pelo `id` copiado. A resposta é `202`, com `ticketId`, `code` e `status` `pending`:
+
+```bash
+curl -X POST http://localhost:8787/api/partner/events/EVENT_ID/purchases \
+  -H 'X-Api-Key: catraca-parceiro-local' -H 'Content-Type: application/json' \
+  -d '{"buyerEmail":"ana@example.com","cardNumber":"4000000000000001"}'
+```
+
+Consulte o ingresso, trocando `TICKET_ID` pelo `ticketId` recebido:
+
+```bash
+curl -H 'X-Api-Key: catraca-parceiro-local' http://localhost:8787/api/partner/tickets/TICKET_ID
+```
+
+O contrato completo, com os erros, está no [brief](docs/brief.md).
+
+## Problemas comuns
+
+| Sintoma | O que fazer |
+| --- | --- |
+| `no such file or directory: ./scripts/up.sh` | O terminal está fora da pasta do projeto: entre nela com `cd`. |
+| `Cannot connect to the Docker daemon` | Abra o Docker Desktop ou, com Colima, rode `colima start`. |
+| `port is already allocated` | Use outra porta: `CATRACA_PORT=9000 ./scripts/up.sh`. |
+| `no space left on device` ou `input/output error` | O disco encheu. Libere espaço, reinicie o Docker e suba de novo. |
+| A página não abre | Veja `docker compose ps -a` e `docker compose logs`. |
 
 ## Mapa dos artefatos
 
